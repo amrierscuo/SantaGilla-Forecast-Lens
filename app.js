@@ -18,7 +18,8 @@ const TEXT = {
     oldIntro: "The model has not been run since, so this is not today's water.", newIntro: "Run on {d}.",
     forecast: "Forecast by day. Left and right arrows change the day.",
     base: "Base model", combined: "Combined models", sea: "Open sea", satellite: "Open sea, satellite",
-    forecastNote: "The shaded band is the 90% range of the base model. The open sea outside the lagoon is there for contrast: it cannot confirm the lagoon forecast.",
+    forecastNote: "The shaded band is the 90% range of the base model. Open circles mark days whose weather is outside the conditions the model was built on: read those days with extra caution. The open sea outside the lagoon is there for contrast: it cannot confirm the lagoon forecast.",
+    domain: "Model range", domainOut: "Outside", domainIn: "Inside",
     live: "Read the open sea now", loading: "Reading…", liveFail: "The public service is not answering.",
     liveSea: "{v} today (Copernicus model)", liveSat: "{v} on {d} (satellite)",
     errorTitle: "The lagoon forecast is usually off by about {v}",
@@ -48,7 +49,8 @@ const TEXT = {
     oldIntro: "Da allora il modello non è stato più eseguito: questa non è l'acqua di oggi.", newIntro: "Eseguita il {d}.",
     forecast: "Previsione giorno per giorno. Le frecce sinistra e destra cambiano il giorno.",
     base: "Modello base", combined: "Modelli combinati", sea: "Mare aperto", satellite: "Mare, satellite",
-    forecastNote: "La fascia ombreggiata è l'intervallo al 90% del modello base. Il mare aperto fuori dalla laguna serve da contrasto: non può confermare la previsione della laguna.",
+    forecastNote: "La fascia ombreggiata è l'intervallo al 90% del modello base. I cerchi vuoti segnano i giorni con un meteo fuori dalle condizioni su cui il modello è stato costruito: quei giorni vanno letti con più cautela. Il mare aperto fuori dalla laguna serve da contrasto: non può confermare la previsione della laguna.",
+    domain: "Campo del modello", domainOut: "Fuori", domainIn: "Dentro",
     live: "Leggi il mare aperto adesso", loading: "Lettura…", liveFail: "Il servizio pubblico non risponde.",
     liveSea: "{v} oggi (modello Copernicus)", liveSat: "{v} il {d} (satellite)",
     errorTitle: "La previsione della laguna sbaglia di solito di circa {v}",
@@ -109,7 +111,7 @@ const byDate = (rows, iso) => (rows || []).find((r) => r.date === iso);
 const forecastDays = DATA.water_forecast.map((r) => {
   const step = byDate(DATA.multimodel_03.operational, r.date) || {};
   return {
-    date: r.date, base: r.glm_c, low: r.q05_c, high: r.q95_c, normal: r.climatology_c, limit: r.p90_c,
+    date: r.date, base: r.glm_c, low: r.q05_c, high: r.q95_c, normal: r.climatology_c, limit: r.p90_c, outside: r.in_domain === false,
     combined: step.enhanced_recursive_c,
     sea: byDate(DATA.copernicus.model_daily, r.date)?.value_c, satellite: byDate(DATA.copernicus.satellite_daily, r.date)?.value_c
   };
@@ -120,7 +122,7 @@ let forecastIndex = Math.max(0, forecastDays.findIndex((d) => d.date === DATA.me
 
 /* ---------- drawing ---------- */
 const mark = (color, kind = "line") => {
-  const shape = kind === "dot" ? `<circle cx="10" cy="4" r="3" fill="var(--${color})"/>` : `<path d="M0 4H20" stroke="var(--${color})" stroke-width="2"${kind === "dash" ? ' stroke-dasharray="4 4"' : ""}/>`;
+  const shape = kind === "ring" ? `<circle cx="10" cy="4" r="3" fill="var(--bg)" stroke="var(--${color})" stroke-width="1.5"/>` : kind === "dot" ? `<circle cx="10" cy="4" r="3" fill="var(--${color})"/>` : `<path d="M0 4H20" stroke="var(--${color})" stroke-width="2"${kind === "dash" ? ' stroke-dasharray="4 4"' : ""}/>`;
   return `<svg viewBox="0 0 20 8" aria-hidden="true">${shape}</svg>`;
 };
 const values = (rows) => rows.map((r) => `<div><dt>${r.mark || ""}${r.name}</dt><dd${r.hot ? ' class="hot"' : ""}>${r.value}</dd></div>`).join("");
@@ -235,7 +237,8 @@ function drawForecast() {
   out += `<path d="${series("limit")}" stroke="var(--limit)"/><path d="${series("normal")}" stroke="var(--normal)"/><path d="${series("sea")}" stroke="var(--sea)"/>`;
   out += `<path d="${series("combined")}" stroke="var(--ink)" stroke-dasharray="5 5"/><path d="${series("base")}" stroke="var(--ink)"/>`;
   forecastDays.forEach((d, i) => { if (has(d.satellite)) out += `<circle cx="${x(i)}" cy="${y(d.satellite)}" r="4" fill="var(--sea)"/>`; });
-  out += `<path d="M${x(forecastIndex)} ${TOP}V${bottom}" stroke="var(--ink)" class="rule"/><circle cx="${x(forecastIndex)}" cy="${y(now.base)}" r="4.5" fill="var(--ink)"/>`;
+  forecastDays.forEach((d, i) => { if (d.outside && has(d.base) && i !== forecastIndex) out += `<circle cx="${x(i)}" cy="${y(d.base)}" r="4" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/>`; });
+  out += `<path d="M${x(forecastIndex)} ${TOP}V${bottom}" stroke="var(--ink)" class="rule"/><circle cx="${x(forecastIndex)}" cy="${y(now.base)}" r="4.5" fill="${now.outside ? "var(--bg)" : "var(--ink)"}" stroke="var(--ink)" stroke-width="${now.outside ? 2 : 0}"/>`;
   $("forecast").innerHTML = `<svg viewBox="0 0 ${width} ${height}" height="${height}" aria-hidden="true">${out}</svg>`;
 
   const or = (v) => (has(v) ? deg(v) : "-");
@@ -246,12 +249,13 @@ function drawForecast() {
     { name: t("normal"), value: deg(now.normal), mark: mark("normal") },
     { name: t("threshold"), value: deg(now.limit), mark: mark("limit") },
     { name: t("sea"), value: or(now.sea), mark: mark("sea") },
-    { name: t("satellite"), value: or(now.satellite), mark: mark("sea", "dot") }
+    { name: t("satellite"), value: or(now.satellite), mark: mark("sea", "dot") },
+    { name: t("domain"), value: now.outside ? t("domainOut") : t("domainIn"), mark: mark("ink", "ring") }
   ]);
   const node = $("forecast");
   node.setAttribute("aria-valuemax", forecastDays.length - 1);
   node.setAttribute("aria-valuenow", forecastIndex);
-  node.setAttribute("aria-valuetext", `${day(now.date)}, ${deg(now.base)}`);
+  node.setAttribute("aria-valuetext", `${day(now.date)}, ${deg(now.base)}${now.outside ? `, ${t("domain")}: ${t("domainOut")}` : ""}`);
 }
 
 /* ---------- words and tables ---------- */
