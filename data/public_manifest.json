@@ -1,7 +1,7 @@
 {
   "file": "forecast_public.json",
-  "bytes": 2729100,
-  "sha256": "dec9b0500168bf4bb6bc142e77ebcfdc1ce7ca02082317aeb6fcea0dfa41e72f",
+  "bytes": 2729131,
+  "sha256": "82bdeddebdf845153c000f94653365cf1d43c25edbe60cf543e74dba00e1c4ad",
   "water_forecast_rows": 17,
   "water_history_rows": 1330,
   "water_reconstruction_rows": 10958,
