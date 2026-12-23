@@ -1,362 +1,76 @@
 <!doctype html>
-<html lang="it">
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" data-i18n-content="meta.description" content="Confronto operativo tra la previsione termica modellata per Santa Gilla, Copernicus Marine e dati meteorologici pubblici.">
-  <meta name="theme-color" content="#123f3b">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Santa Gilla Forecast Lens">
-  <meta property="og:description" content="Laguna modellata. Mare osservato. Differenze leggibili.">
-  <meta property="og:url" content="https://amrierscuo.github.io/SantaGilla-Forecast-Lens/">
-  <meta property="og:image" content="https://amrierscuo.github.io/SantaGilla-Forecast-Lens/og.png?v=20260810-photo">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Santa Gilla Forecast Lens">
-  <meta name="twitter:description" content="Laguna modellata. Mare osservato. Differenze leggibili.">
-  <meta name="twitter:image" content="https://amrierscuo.github.io/SantaGilla-Forecast-Lens/og.png?v=20260810-photo">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://mds-wmts-dta.lobelia.earth; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
   <title>Santa Gilla Forecast Lens</title>
-  <link rel="stylesheet" href="./styles.css?v=20260810-brand-image">
+  <meta name="description" content="Modelled water temperature of the Santa Gilla lagoon, Sardinia: thirty years of heatwave days and the latest forecast.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Santa Gilla Forecast Lens">
+  <meta property="og:description" content="Modelled water temperature of the Santa Gilla lagoon, Sardinia.">
+  <meta property="og:url" content="https://amrierscuo.github.io/SantaGilla-Forecast-Lens/">
+  <meta property="og:image" content="https://amrierscuo.github.io/SantaGilla-Forecast-Lens/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect y='2' width='16' height='3' fill='%23bbb'/%3E%3Crect y='7' width='16' height='3' fill='%23bbb'/%3E%3Crect x='6' y='7' width='4' height='3' fill='%23d4351c'/%3E%3Crect y='12' width='16' height='3' fill='%23bbb'/%3E%3Crect x='4' y='12' width='9' height='3' fill='%23d4351c'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <a class="skip-link" href="#main" data-i18n="skip">Vai al contenuto</a>
-  <header class="hero compact-hero" id="top">
-    <nav class="nav" aria-label="Navigazione principale" data-i18n-aria="nav.label">
-      <a class="brand" href="#top" aria-label="Santa Gilla Forecast Lens">
-        <span class="brand-mark" aria-hidden="true"><img src="./og.png" alt="" width="42" height="42"></span>
-        <span><b>Forecast Lens</b><small>Santa Gilla</small></span>
-      </a>
-      <div class="nav-actions">
-        <div class="nav-links">
-          <a href="#acqua" data-i18n="nav.water">Acqua</a>
-          <a href="#multimodello" data-i18n="nav.multimodel">Multimodello</a>
-          <a href="#verifica" data-i18n="nav.verify">Verifica</a>
-          <a href="#statistiche" data-i18n="nav.stats">Statistiche</a>
-          <a href="#fonti" data-i18n="nav.sources">Fonti</a>
-        </div>
-        <button class="density-toggle" id="densityToggle" type="button" aria-pressed="false" aria-label="Attiva modalità OLED compatta">
-          <span class="density-glyph" aria-hidden="true">▦</span>
-          <span class="density-copy"><b id="densityLabel">OLED</b><small id="densityState">Compatta</small></span>
-        </button>
-        <div class="language-switch" role="group" aria-label="Lingua" data-i18n-aria="language.label">
-          <button type="button" data-lang="it" aria-pressed="true" aria-label="Italiano">IT</button>
-          <button type="button" data-lang="en" aria-pressed="false" aria-label="English">EN</button>
-        </div>
-      </div>
-    </nav>
-  </header>
+<header>
+  <a href="./">Santa Gilla Forecast Lens</a>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="en">EN</button>
+    <button type="button" data-lang="it">IT</button>
+  </div>
+</header>
 
-  <main id="main">
-    <section class="section date-console" id="acqua" aria-labelledby="waterTitle">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow dark" data-i18n="water.eyebrow">Confronto termico giornaliero</p>
-          <h1 class="tool-title" id="waterTitle" data-i18n="water.title">HW e Copernicus</h1>
-        </div>
-        <div class="date-controls" aria-label="Seleziona la data" data-i18n-aria="water.dateSelector">
-          <div class="live-clock" aria-label="Orologio in ora locale di Cagliari" data-i18n-aria="clock.aria">
-            <span data-i18n="clock.label">Ora locale</span>
-            <time id="liveClock" role="timer" datetime="">--:--:--</time>
-          </div>
-          <button id="prevDate" class="icon-button" type="button" aria-label="Data precedente" data-i18n-aria="water.previous">←</button>
-          <label class="year-control"><span data-i18n="water.year">Anno</span><select id="yearPicker" aria-label="Seleziona anno" data-i18n-aria="water.yearSelector"></select></label>
-          <label><span data-i18n="water.date">Data</span><input id="datePicker" type="date"></label>
-          <button id="nextDate" class="icon-button" type="button" aria-label="Data successiva" data-i18n-aria="water.next">→</button>
-          <button id="todayButton" class="text-button" type="button" data-i18n="water.today">Oggi</button>
-        </div>
-      </div>
+<main>
+  <section aria-labelledby="heat-title">
+    <h1 id="heat-title"></h1>
+    <p data-t="intro"></p>
 
-      <div class="truth-banner" id="truthBanner" role="status"></div>
+    <div id="calendar" class="plot" tabindex="0" role="slider" aria-valuemin="0"></div>
+    <ul class="key" id="calendar-key"></ul>
 
-      <div class="kpi-grid">
-        <article class="kpi enhanced">
-          <div class="kpi-top"><span id="glmKicker">Enhanced</span><span class="source-pill ours" id="glmSource" data-i18n="water.ourModel">Nostro modello</span></div>
-          <h3 id="glmTitle" data-i18n="water.lagoon">Acqua Santa Gilla</h3>
-          <div class="value" id="glmValue">-</div>
-          <p id="glmRange" data-i18n="water.rangeUnavailable">Intervallo non disponibile</p>
-        </article>
-        <article class="kpi copernicus">
-          <div class="kpi-top"><span id="copKicker">Offshore</span><span class="source-pill cop" id="copSource">Copernicus</span></div>
-          <h3 id="copTitle" data-i18n="water.medModel">Modello Mediterraneo</h3>
-          <div class="value" id="copValue">-</div>
-          <p id="copNote" data-i18n="water.surface">Superficie, Golfo di Cagliari</p>
-        </article>
-        <article class="kpi satellite">
-          <div class="kpi-top"><span id="satKicker" data-i18n="water.observation">Osservazione L4</span><span class="source-pill sat" id="satSource">Satellite</span></div>
-          <h3 id="satTitle">SST offshore</h3>
-          <div class="value" id="satValue">-</div>
-          <p id="satDate" data-i18n="water.lastAvailable">Ultimo dato disponibile</p>
-        </article>
-        <article class="kpi context">
-          <div class="kpi-top"><span id="proxyKicker" data-i18n="water.public">Pubblico</span><span class="source-pill proxy" id="proxySource">Proxy</span></div>
-          <h3 id="proxyTitle">Marine API offshore</h3>
-          <div class="value" id="proxyValue">-</div>
-          <p id="proxyRange" data-i18n="water.dailyMinMax">Min e max giornalieri</p>
-        </article>
-      </div>
+    <h2 id="day-title" aria-live="polite"></h2>
+    <dl id="day" class="values"></dl>
+    <div id="year" class="plot"></div>
+    <div class="years"><button type="button" id="prev"></button><button type="button" id="next"></button></div>
+    <p class="note" data-t="heatNote"></p>
+  </section>
 
-      <div class="comparison-strip" aria-label="Differenze calcolate" data-i18n-aria="diff.aria">
-        <div><span id="diffCopGlmLabel" data-i18n="diff.copGlm">Copernicus meno GLM</span><b id="diffCopGlm">-</b></div>
-        <div><span id="diffSatGlmLabel" data-i18n="diff.satGlm">Satellite meno GLM</span><b id="diffSatGlm">-</b></div>
-        <div><span id="diffCopSatLabel" data-i18n="diff.copSat">Copernicus meno satellite</span><b id="diffCopSat">-</b></div>
-        <button id="refreshCopernicus" class="refresh-button" type="button" data-i18n="diff.refresh">Aggiorna dato pubblico</button>
-      </div>
+  <section aria-labelledby="forecast-title">
+    <h2 id="forecast-title"></h2>
+    <p id="forecast-intro"></p>
+    <h3 id="forecast-day" aria-live="polite"></h3>
+    <dl id="forecast-values" class="values"></dl>
+    <div id="forecast" class="plot" tabindex="0" role="slider" aria-valuemin="0"></div>
+    <p class="note" data-t="forecastNote"></p>
+    <p><button type="button" id="live" data-t="live"></button> <span id="live-value" role="status"></span></p>
+  </section>
 
-      <section class="model-console" id="multimodello" aria-labelledby="multimodelTitle">
-        <div class="model-console-heading">
-          <div>
-            <p class="eyebrow dark" id="multimodelEyebrow" data-i18n="mm.eyebrow">Previsione operativa notebook 03</p>
-            <h2 id="multimodelTitle" data-i18n="mm.title">GLM, direct e recursive nello stesso giorno valido</h2>
-            <p id="multimodelIntro" data-i18n="mm.intro">La curva recursive seleziona a ogni lead il vincitore ufficiale del 03. I punti direct compaiono solo agli orizzonti addestrati.</p>
-          </div>
-          <label class="select-control" id="modelLeadControl"><span id="modelLeadLabel" data-i18n="mm.horizon">Lead operativo</span><select id="modelLeadSelect"></select></label>
-        </div>
-        <div class="model-metric-grid">
-          <article class="model-metric primary"><span id="mmRecursiveLabel" data-i18n="mm.recursive">Enhanced recursive</span><b id="mmRecursiveValue">-</b><small id="mmTargetDate">-</small></article>
-          <article class="model-metric"><span id="mmDirectLabel" data-i18n="mm.direct">Direct selezionato</span><b id="mmDirectValue">-</b><small id="mmDirectNote" data-i18n="mm.directAvailability">Disponibile a +1, +3, +5, +7 e +14</small></article>
-          <article class="model-metric"><span id="mmDeltaLabel" data-i18n="mm.delta">Enhanced meno GLM</span><b id="mmDeltaValue">-</b><small id="mmDeltaNote" data-i18n="mm.deltaNote">Differenza tra due previsioni lagunari</small></article>
-          <article class="model-metric"><span id="mmWinnerLabel" data-i18n="mm.winner">Vincitore recursive</span><b class="model-name" id="mmWinnerModel">-</b><small id="mmWinnerNote">-</small></article>
-        </div>
-        <div class="model-status-line"><b id="mmIssueStatus">-</b><span id="mmFreshnessStatus">-</span></div>
-        <p class="model-disclosure" data-i18n="mm.disclosure">Le metriche di skill riportate sotto derivano dal full run ufficiale del notebook 03.</p>
-      </section>
+  <section aria-labelledby="error-title">
+    <h2 id="error-title"></h2>
+    <p data-t="errorIntro"></p>
+    <table id="errors"></table>
+    <p class="note" data-t="errorNote"></p>
+  </section>
 
-      <div class="two-column">
-        <article class="panel chart-panel">
-          <div class="panel-heading">
-            <div><h3 data-i18n="trajectory.title">Traiettoria termica</h3><p data-i18n="trajectory.subtitle">Laguna modellata e superficie offshore non sono lo stesso target.</p></div>
-            <div class="legend" aria-label="Legenda" data-i18n-aria="trajectory.legend">
-              <span id="legendGlmItem"><i class="line glm"></i><span id="legendGlmLabel">GLM 01</span></span>
-              <span id="legendEnhancedItem"><i class="line ours"></i><span id="legendEnhancedLabel" data-i18n="trajectory.enhanced">Enhanced / storico</span></span>
-              <span id="legendDirectItem"><i class="point direct"></i><span id="legendDirectLabel">Direct</span></span>
-              <span id="legendCopItem"><i class="line cop"></i><span id="legendCopLabel">Copernicus</span></span>
-              <span id="legendSatItem"><i class="line sat"></i><span id="legendSatLabel">Satellite</span></span>
-            </div>
-          </div>
-          <div class="canvas-wrap"><canvas id="waterChart" role="img" aria-label="Grafico della traiettoria termica" data-i18n-aria="trajectory.chartAria"></canvas></div>
-          <div id="waterTable" class="sr-only" aria-label="Dati del grafico termico" data-i18n-aria="trajectory.tableAria"></div>
-        </article>
-        <aside class="panel reading-panel" id="metodo">
-          <p class="eyebrow dark" data-i18n="reading.eyebrow">Lettura corretta</p>
-          <h3 id="readingTitle" data-i18n="reading.defaultTitle">Confronto, non validazione diretta</h3>
-          <p id="readingText" data-i18n="reading.defaultText">Il modello Copernicus non risolve l’interno della laguna. La differenza quantifica il contrasto tra la stima lagunare e il mare esterno.</p>
-          <div class="thresholds">
-            <div><span data-i18n="reading.anomaly">Anomalia GLM</span><b id="anomalyValue">-</b></div>
-            <div><span data-i18n="reading.p90">Soglia p90</span><b id="p90Value">-</b></div>
-            <div><span data-i18n="reading.p95">Soglia p95</span><b id="p95Value">-</b></div>
-          </div>
-          <p class="caution" id="readingCaution" data-i18n="reading.caution">Un superamento modellato indica rischio termico. Non conferma una heatwave osservata senza un logger recente indipendente.</p>
-        </aside>
-      </div>
+  <section class="more">
+    <details><summary data-t="articleTitle"></summary><table id="article"></table><p class="note" data-t="articleNote"></p></details>
+    <details><summary data-t="modelsTitle"></summary><table id="models"></table></details>
+    <details><summary data-t="sourcesTitle"></summary><table id="sources"></table></details>
+  </section>
+  <noscript>This page needs JavaScript to draw the charts.</noscript>
+</main>
 
-      <div class="weather-row" id="weatherRow" aria-label="Contesto meteorologico" data-i18n-aria="weather.aria"></div>
-    </section>
-
-    <section class="section skill-section" aria-labelledby="skillTitle">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow dark" data-i18n="skill.eyebrow">Skill ufficiale notebook 03</p>
-          <h2 id="skillTitle" data-i18n="skill.title">Quale famiglia vince a ogni orizzonte?</h2>
-          <p class="section-intro" data-i18n="skill.intro">Full run direct, sanity check observed-day e recursive hanno protocolli diversi e non costituiscono una classifica unica.</p>
-        </div>
-        <label class="select-control"><span data-i18n="skill.horizon">Orizzonte</span><select id="skillLeadSelect"><option value="1">+1</option><option value="3">+3</option><option value="5">+5</option><option value="7">+7</option><option value="14">+14</option></select></label>
-      </div>
-      <div class="metric-grid skill-metrics">
-        <article><span data-i18n="skill.directWinner">Vincitore observed-day</span><b class="metric-model" id="skillDirectWinner">-</b></article>
-        <article><span data-i18n="skill.directRmse">RMSE observed-day</span><b id="skillDirectRmse">-</b></article>
-        <article><span data-i18n="skill.recursiveWinner">Vincitore recursive</span><b class="metric-model" id="skillRecursiveWinner">-</b></article>
-        <article><span data-i18n="skill.recursiveRmse">RMSE recursive</span><b id="skillRecursiveRmse">-</b></article>
-      </div>
-      <article class="panel chart-panel skill-panel">
-        <div class="panel-heading">
-          <div><h3 data-i18n="skill.chartTitle">RMSE aggregato per lead</h3><p data-i18n="skill.chartSubtitle">Tre protocolli ufficiali, mostrati separatamente sullo stesso asse.</p></div>
-          <div class="legend">
-            <span><i class="line fullrun"></i><span data-i18n="skill.fullrun">Direct full run</span></span>
-            <span><i class="line observed"></i><span data-i18n="skill.observed">Direct observed-day</span></span>
-            <span><i class="line recursive"></i><span data-i18n="skill.recursiveLegend">Recursive rollout</span></span>
-          </div>
-        </div>
-        <div class="canvas-wrap"><canvas id="skillChart" role="img" aria-label="Metriche aggregate del notebook 03" data-i18n-aria="skill.chartAria"></canvas></div>
-        <div class="chart-foot"><span id="skillSampleNote"></span></div>
-      </article>
-    </section>
-
-    <section class="section verification" id="verifica" aria-labelledby="verifyTitle">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow dark" data-i18n="verify.eyebrow">Previsione, correzione e dato reale pubblico</p>
-          <h2 id="verifyTitle" data-i18n="verify.title">La correzione si avvicina davvero?</h2>
-          <p class="section-intro" data-i18n="verify.intro">Verifica 2026 della temperatura dell’aria a Santa Gilla. Qui il riferimento è disponibile e il confronto è omogeneo.</p>
-        </div>
-        <label class="select-control"><span data-i18n="verify.horizon">Orizzonte</span><select id="leadSelect"><option value="1" data-i18n="verify.day1">+1 giorno</option><option value="3" data-i18n="verify.day3">+3 giorni</option><option value="5" data-i18n="verify.day5">+5 giorni</option><option value="7" data-i18n="verify.day7">+7 giorni</option></select></label>
-      </div>
-
-      <div class="verdict" id="correctionVerdict"></div>
-      <div class="metric-grid">
-        <article><span data-i18n="verify.rmseOriginal">RMSE originale</span><b id="rmseOriginal">-</b></article>
-        <article><span data-i18n="verify.rmseCorrected">RMSE corretto</span><b id="rmseCorrected">-</b></article>
-        <article><span data-i18n="verify.rmseChange">Variazione RMSE</span><b id="rmseChange">-</b></article>
-        <article><span data-i18n="verify.days">Giorni valutati</span><b id="nDays">-</b></article>
-      </div>
-      <article class="panel chart-panel air-panel">
-        <div class="panel-heading">
-          <div><h3 data-i18n="air.title">Traiettoria osservata, originale e corretta</h3><p data-i18n="air.subtitle">Le tre serie usano lo stesso giorno valido.</p></div>
-          <div class="legend">
-            <span><i class="line actual"></i><span data-i18n="air.actual">Dato reale</span></span>
-            <span><i class="line original"></i><span data-i18n="air.original">Originale</span></span>
-            <span><i class="line corrected"></i><span data-i18n="air.corrected">Corretta</span></span>
-          </div>
-        </div>
-        <div class="canvas-wrap tall"><canvas id="airChart" role="img" aria-label="Grafico della verifica delle previsioni" data-i18n-aria="air.chartAria"></canvas></div>
-        <div class="chart-foot"><span id="airDateRange"></span><span data-i18n="air.foot">I dati meteorologici di riferimento sono pubblici. La correzione resta sperimentale.</span></div>
-      </article>
-    </section>
-
-    <section class="section dataset-section" id="statistiche" aria-labelledby="datasetTitle">
-      <div class="section-heading dataset-heading">
-        <div>
-          <p class="eyebrow dark" data-i18n="stats.eyebrow">Copertura pubblica</p>
-          <h2 id="datasetTitle" data-i18n="stats.title">Dataset in numeri</h2>
-          <p class="section-intro" data-i18n="stats.intro">Conteggi calcolati direttamente dallo snapshot operativo.</p>
-        </div>
-      </div>
-
-      <div class="dataset-stat-grid">
-        <article class="dataset-stat"><span data-i18n="stats.records">Record pubblici</span><b id="statRecords">-</b><small data-i18n="stats.recordsNote">Serie operative, skill e verifica</small></article>
-        <article class="dataset-stat"><span data-i18n="stats.days">Giorni disponibili</span><b id="statDays">-</b><small data-i18n="stats.daysNote">Storico e finestra corrente</small></article>
-        <article class="dataset-stat"><span data-i18n="stats.checks">Confronti di verifica</span><b id="statChecks">-</b><small data-i18n="stats.checksNote">Reale, originale e corretta</small></article>
-        <article class="dataset-stat thermal"><span data-i18n="stats.thermal">Punti termici</span><b id="statThermal">-</b><small data-i18n="stats.thermalNote">GLM e multimodello operativo</small></article>
-        <article class="dataset-stat"><span data-i18n="stats.horizons">Orizzonti valutati</span><b id="statHorizons">-</b><small data-i18n="stats.horizonsNote">Lead della verifica pubblica</small></article>
-        <article class="dataset-stat"><span data-i18n="stats.sources">Fonti tracciate</span><b id="statSources">-</b><small data-i18n="stats.sourcesNote">Servizi pubblici ufficiali</small></article>
-      </div>
-
-      <aside class="timestamp-zone" aria-label="Timestamp consolidati dei dati" data-i18n-aria="stats.timestampsAria">
-        <div class="timestamp-heading">
-          <div><span class="timestamp-dot" aria-hidden="true"></span><b data-i18n="stats.timestampsTitle">Timestamp dati</b></div>
-          <p data-i18n="stats.timestampsIntro">Una sola zona per gli aggiornamenti, con sorgenti aventi la stessa data raggruppate.</p>
-          <span class="timezone-pill">Europe/Rome</span>
-        </div>
-        <div class="timestamp-grid">
-          <div><span data-i18n="stats.snapshot">Snapshot pubblico</span><time id="datasetGenerated" datetime="">-</time></div>
-          <div><span data-i18n="stats.issue">Emissione forecast</span><time id="datasetIssue" datetime="">-</time></div>
-          <div><span data-i18n="stats.coverage">Copertura corrente</span><b id="datasetCoverage">-</b></div>
-          <div class="availability"><span data-i18n="stats.availability">Ultima disponibilità</span><b id="datasetAvailability">-</b></div>
-        </div>
-      </aside>
-
-      <article class="paper-results-card" aria-labelledby="paperResultsTitle">
-        <div class="paper-results-heading">
-          <div>
-            <p class="eyebrow dark" data-i18n="paper.eyebrow">Risultati fissi dell'articolo</p>
-            <h3 id="paperResultsTitle" data-i18n="paper.title">Numeri verificati dei notebook 01-03</h3>
-            <p data-i18n="paper.intro">Sintesi scientifica del manoscritto, separata dallo snapshot operativo che cambia ogni giorno.</p>
-          </div>
-          <span class="paper-fixed-pill" data-i18n="paper.fixed">Risultati validati</span>
-        </div>
-
-        <div class="paper-stat-grid">
-          <div class="paper-stat"><span data-i18n="paper.observations">Osservazioni valide</span><b>609</b><small data-i18n="paper.observationsNote">71 siti di campionamento</small></div>
-          <div class="paper-stat"><span data-i18n="paper.dates">Date indipendenti</span><b>64</b><small data-i18n="paper.datesNote">Campione temporale effettivo</small></div>
-          <div class="paper-stat model"><span data-i18n="paper.glmRmse">RMSE GLM</span><b data-i18n="paper.glmRmseValue">1,554 °C</b><small data-i18n="paper.glmRmseNote">Validazione per date</small></div>
-          <div class="paper-stat model"><span data-i18n="paper.glmMae">MAE GLM</span><b data-i18n="paper.glmMaeValue">1,274 °C</b><small data-i18n="paper.glmMaeNote">Modello stagionale selezionato</small></div>
-          <div class="paper-stat event"><span data-i18n="paper.events">Eventi MHW-like</span><b>101</b><small>1995-2024</small></div>
-          <div class="paper-stat event"><span data-i18n="paper.eventDays">Giorni-evento</span><b>889</b><small data-i18n="paper.eventDaysNote">Durata media 8,80 giorni</small></div>
-          <div class="paper-stat caution-stat"><span data-i18n="paper.overlap">Overlap osservato</span><b>9</b><small data-i18n="paper.overlapNote">Giorni in 6 eventi</small></div>
-          <div class="paper-stat caution-stat"><span data-i18n="paper.outDomain">Fuori dominio</span><b data-i18n="paper.outDomainValue">27,7%</b><small data-i18n="paper.outDomainNote">Giorni-evento fuori o fortemente fuori</small></div>
-        </div>
-
-        <div class="paper-result-foot">
-          <p data-i18n="paper.trend"><b>Trend:</b> eventi annui da 2,07 a 4,67; giorni-evento annui da 15,87 a 43,40.</p>
-          <p data-i18n="paper.coverage"><b>Copertura:</b> l'articolo ricostruisce 22.330 giorni validi nel 1964-2025; il sito mostra il sottoinsieme MHW continuo di 10.958 giorni nel 1995-2024.</p>
-          <p class="paper-caveat" data-i18n="paper.caveat">Il catalogo e i superamenti sono modellati: indicano rischio termico e non sostituiscono un record osservativo continuo.</p>
-        </div>
-      </article>
-    </section>
-
-    <section class="section source-section" id="fonti" aria-labelledby="sourcesTitle">
-      <div class="section-heading"><div><p class="eyebrow dark" data-i18n="sources.eyebrow">Tracciabilità</p><h2 id="sourcesTitle" data-i18n="sources.title">Cosa usa questa previsione</h2></div></div>
-      <div class="source-layout source-only">
-        <div class="source-list" id="sourceList"></div>
-      </div>
-    </section>
-
-    <section class="section total-history-section" id="panorama" aria-labelledby="totalHistoryTitle">
-      <div class="section-heading total-history-heading">
-        <div>
-          <p class="eyebrow dark" data-i18n="total.eyebrow">Panorama termico completo</p>
-          <h2 id="totalHistoryTitle" data-i18n="total.title">Dal trentennio ricostruito fino a oggi</h2>
-          <p class="section-intro" data-i18n="total.intro">Ogni valore giornaliero contribuisce all'inviluppo. La linea mostra l'andamento mensile, mantenendo visibili estremi e variazioni di lungo periodo.</p>
-        </div>
-      </div>
-      <article class="total-history-panel">
-        <div class="total-summary" aria-label="Sintesi della serie completa" data-i18n-aria="total.summaryAria">
-          <div><span data-i18n="total.period">Periodo</span><b id="totalPeriod">-</b></div>
-          <div><span data-i18n="total.days">Giorni</span><b id="totalDays">-</b></div>
-          <div><span data-i18n="total.mean">Media</span><b id="totalMean">-</b></div>
-          <div><span data-i18n="total.maximum">Massimo</span><b id="totalMaximum">-</b></div>
-        </div>
-        <div class="total-chart-heading">
-          <div class="legend">
-            <span><i class="line total-envelope"></i><span data-i18n="total.dailyEnvelope">Tutti i dati giornalieri</span></span>
-            <span><i class="line total-history"></i><span data-i18n="total.reconstruction">Ricostruzione 1995-2024</span></span>
-            <span><i class="line total-current"></i><span data-i18n="total.current">Modellazione 2025-oggi</span></span>
-          </div>
-        </div>
-        <div class="total-canvas-wrap">
-          <canvas id="totalHistoryChart" role="img" aria-label="Serie termica completa dal 1995 a oggi" data-i18n-aria="total.chartAria"></canvas>
-          <output id="totalChartTooltip" class="total-chart-tooltip" hidden></output>
-        </div>
-        <p class="total-chart-note" data-i18n="total.note">La compressione è solo grafica: minimi e massimi giornalieri restano rappresentati in ogni colonna del grafico.</p>
-      </article>
-    </section>
-
-    <section class="section tutorial-section" id="tutorial" aria-labelledby="tutorialTitle">
-      <div class="section-heading tutorial-heading">
-        <div>
-          <p class="eyebrow dark" data-i18n="tutorial.eyebrow">Guida rapida</p>
-          <h2 id="tutorialTitle" data-i18n="tutorial.title">Il tool in 11 secondi</h2>
-          <p class="section-intro" data-i18n="tutorial.intro">Modalità OLED, confronto giornaliero, grafici, verifica, statistiche e fonti in una sola sequenza.</p>
-        </div>
-      </div>
-      <div class="tutorial-player">
-        <video controls preload="metadata" playsinline poster="./tutorial-poster.jpg">
-          <source src="./tutorial.mp4" type="video/mp4">
-          <span data-i18n="tutorial.fallback">Il browser non supporta il video.</span>
-        </video>
-      </div>
-    </section>
-
-    <section class="section technical-section" aria-labelledby="technicalTitle">
-      <aside class="technical-info">
-        <div class="technical-copy">
-          <p class="eyebrow" data-i18n="hero.eyebrow">Indicatore operativo scientifico</p>
-          <h2 id="technicalTitle" data-i18n="hero.title">Previsione lagunare e mare aperto, nello stesso quadro.</h2>
-          <p class="technical-lead" data-i18n="hero.lead">Il nostro modello enhanced resta in primo piano. Copernicus Marine, satellite e meteo pubblico forniscono il contesto necessario per leggere differenze, traiettorie e limiti.</p>
-          <div class="hero-actions">
-            <a class="button primary" href="#acqua" data-i18n="hero.compare">Confronta oggi</a>
-            <a class="button ghost" href="#metodo" data-i18n="hero.method">Come leggere i dati</a>
-          </div>
-        </div>
-        <div class="hero-status technical-status" aria-label="Stato del prodotto" data-i18n-aria="status.aria">
-          <div class="status-line"><span class="pulse" aria-hidden="true"></span><b data-i18n="status.snapshot">Snapshot verificato</b></div>
-          <dl>
-            <div><dt data-i18n="status.area">Area</dt><dd>Santa Gilla</dd></div>
-            <div><dt data-i18n="status.model">Modello</dt><dd>GLM 01 + MM 03</dd></div>
-            <div><dt data-i18n="status.access">Accesso</dt><dd>Read-only</dd></div>
-          </dl>
-        </div>
-      </aside>
-    </section>
-  </main>
-
-  <footer>
-    <div><b>Santa Gilla Forecast Lens</b><p data-i18n="footer.prototype">Prototipo scientifico operativo. Non adatto alla navigazione o ad allerta sanitaria.</p><small class="texture-credit" data-i18n="footer.texture">Texture visive adattate dagli asset Computational-Physics / MQ.</small></div>
-    <div class="footer-links"><a href="./README.md" data-i18n="footer.project">Progetto</a><a href="./DATA_POLICY.md" data-i18n="footer.data">Dati</a><a href="./NOTICE.md" data-i18n="footer.notes">Note</a><a href="./ASSET_PROVENANCE.md">Asset</a></div>
-  </footer>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <noscript data-i18n="noscript">Il tool richiede JavaScript per grafici e selezione delle date.</noscript>
-  <script src="./data/forecast_public.js"></script>
-  <script src="./app.js?v=20260810-tutorial" defer></script>
+<footer>
+  <span data-t="footer"></span>
+  <a href="https://github.com/amrierscuo/SantaGilla-Forecast-Lens" data-t="code"></a>
+  <a href="https://github.com/amrierscuo/SantaGilla-Forecast-Lens/blob/main/DATA_POLICY.md" data-t="policy"></a>
+</footer>
+<script src="data/forecast_public.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
